@@ -5,25 +5,55 @@ const ctx = canvas.getContext("2d");
 const scoreText = document.getElementById("score");
 const coinsText = document.getElementById("coins");
 const highScoreText = document.getElementById("highScore");
+const finalScore = document.getElementById("finalScore");
 
 const startScreen = document.getElementById("startScreen");
+const pauseScreen = document.getElementById("pauseScreen");
 const gameOverScreen = document.getElementById("gameOverScreen");
-const finalScore = document.getElementById("finalScore");
 
 const startBtn = document.getElementById("startBtn");
 const restartBtn = document.getElementById("restartBtn");
 const jumpBtn = document.getElementById("jumpBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resumeBtn = document.getElementById("resumeBtn");
+const soundBtn = document.getElementById("soundBtn");
 
-// SOUND SYSTEM
+let score = 0;
+let coins = 0;
+let best = Number(localStorage.getItem("playverseBest")) || 0;
+
+let running = false;
+let paused = false;
+let soundOn = true;
+let animationId = null;
+let frame = 0;
+let speed = 4;
 let audioContext = null;
 
+const groundY = 430;
+
+let player = {
+  x: 55,
+  y: 385,
+  width: 34,
+  height: 45,
+  velocity: 0,
+  jumping: false
+};
+
+let obstacles = [];
+let coinItems = [];
+
+highScoreText.textContent = best;
+
 function playSound(type) {
+  if (!soundOn) return;
+
   try {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
 
     if (!audioContext) audioContext = new Audio();
-
     if (audioContext.state === "suspended") {
       audioContext.resume();
     }
@@ -38,54 +68,34 @@ function playSound(type) {
     };
 
     const [start, end] = sounds[type];
-    const now = audioContext.currentTime;
 
     oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(start, now);
-    oscillator.frequency.exponentialRampToValueAtTime(end, now + 0.18);
+    oscillator.frequency.setValueAtTime(start, audioContext.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      end, audioContext.currentTime + 0.18
+    );
+
+    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001, audioContext.currentTime + 0.25
+    );
 
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
 
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-
-    oscillator.start(now);
-    oscillator.stop(now + 0.25);
-
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.25);
   } catch (error) {
     console.log("Sound error:", error);
   }
 }
 
-// HIGH SCORE
-let highScore = Number(localStorage.getItem("playverseBest")) || 0;
-highScoreText.textContent = highScore;
+function toggleSound() {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF";
+  if (soundOn) playSound("coin");
+}
 
-// GAME SETTINGS
-let running = false;
-let animationId = null;
-
-let score = 0;
-let coins = 0;
-let speed = 4;
-let frame = 0;
-
-const groundY = 430;
-
-let player = {
-  x: 65,
-  y: groundY - 45,
-  width: 34,
-  height: 45,
-  velocityY: 0,
-  jumping: false
-};
-
-let obstacles = [];
-let coinItems = [];
-
-// RESET GAME
 function resetGame() {
   score = 0;
   coins = 0;
@@ -93,48 +103,33 @@ function resetGame() {
   frame = 0;
 
   player.y = groundY - player.height;
-  player.velocityY = 0;
+  player.velocity = 0;
   player.jumping = false;
 
   obstacles = [];
   coinItems = [];
 
-  scoreText.textContent = 0;
-  coinsText.textContent = 0;
-  highScoreText.textContent = highScore;
+  scoreText.textContent = "0";
+  coinsText.textContent = "0";
+  highScoreText.textContent = best;
 }
 
-// JUMP
-function jump() {
-  if (!running) return;
-
-  if (!player.jumping) {
-    player.velocityY = -13;
-    player.jumping = true;
-    playSound("jump");
-  }
-}
-
-// BACKGROUND
 function drawBackground() {
   const sky = ctx.createLinearGradient(0, 0, 0, 500);
-
-  sky.addColorStop(0, "#56c9ed");
-  sky.addColorStop(1, "#c5f3ff");
+  sky.addColorStop(0, "#102b4b");
+  sky.addColorStop(1, "#1a4250");
 
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 360, 500);
 
-  ctx.fillStyle = "#ffe66b";
+  ctx.fillStyle = "#ffdf69";
   ctx.beginPath();
   ctx.arc(295, 75, 32, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = "#ffffff";
-
   [70, 220].forEach((x, i) => {
-    const y = 100 + i * 35;
-
+    const y = 120 + i * 35;
     ctx.beginPath();
     ctx.arc(x, y, 18, 0, Math.PI * 2);
     ctx.arc(x + 20, y - 8, 22, 0, Math.PI * 2);
@@ -142,23 +137,18 @@ function drawBackground() {
     ctx.fill();
   });
 
-  ctx.fillStyle = "#39a94a";
+  ctx.fillStyle = "#193c39";
   ctx.fillRect(0, groundY, 360, 70);
 
-  ctx.fillStyle = "#267b35";
-  ctx.fillRect(0, groundY, 360, 8);
-
   ctx.fillStyle = "#e9d58b";
-
   for (let i = 0; i < 7; i++) {
     const x = ((i * 70 - frame * speed) % 420 + 420) % 420;
     ctx.fillRect(x, groundY + 35, 35, 5);
   }
 }
 
-// PLAYER
 function drawPlayer() {
-  ctx.fillStyle = "#1649b8";
+  ctx.fillStyle = "#16469b";
   ctx.fillRect(player.x, player.y + 15, 34, 30);
 
   ctx.fillStyle = "#ffd09a";
@@ -178,14 +168,11 @@ function drawPlayer() {
   ctx.beginPath();
   ctx.moveTo(player.x + 9, player.y + 43);
   ctx.lineTo(player.x + 5, player.y + 49);
-
   ctx.moveTo(player.x + 25, player.y + 43);
   ctx.lineTo(player.x + 30, player.y + 49);
-
   ctx.stroke();
 }
 
-// OBSTACLES
 function createObstacle() {
   obstacles.push({
     x: 370,
@@ -197,7 +184,7 @@ function createObstacle() {
 
 function drawObstacles() {
   obstacles.forEach(ob => {
-    ctx.fillStyle = "#d94335";
+    ctx.fillStyle = "#9d4355";
     ctx.fillRect(ob.x, ob.y, ob.width, ob.height);
 
     ctx.fillStyle = "#ff8a50";
@@ -205,7 +192,6 @@ function drawObstacles() {
   });
 }
 
-// COINS
 function createCoin() {
   coinItems.push({
     x: 370,
@@ -224,7 +210,7 @@ function drawCoins() {
     ctx.arc(coin.x, coin.y, coin.size, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = "#d88b00";
+    ctx.strokeStyle = "#dd8b00";
     ctx.lineWidth = 3;
     ctx.stroke();
 
@@ -235,7 +221,6 @@ function drawCoins() {
   });
 }
 
-// COLLISION
 function collision(a, b) {
   return (
     a.x < b.x + b.width &&
@@ -245,19 +230,27 @@ function collision(a, b) {
   );
 }
 
-// PLAYER MOVEMENT
+function jump() {
+  if (!running || paused) return;
+
+  if (!player.jumping) {
+    player.velocity = -13;
+    player.jumping = true;
+    playSound("jump");
+  }
+}
+
 function updatePlayer() {
-  player.y += player.velocityY;
-  player.velocityY += 0.65;
+  player.y += player.velocity;
+  player.velocity += 0.65;
 
   if (player.y + player.height >= groundY) {
     player.y = groundY - player.height;
-    player.velocityY = 0;
+    player.velocity = 0;
     player.jumping = false;
   }
 }
 
-// UPDATE OBJECTS
 function updateObjects() {
   frame++;
 
@@ -268,15 +261,11 @@ function updateObjects() {
   coinItems.forEach(coin => coin.x -= speed);
 
   obstacles = obstacles.filter(ob => ob.x > -50);
-
-  coinItems = coinItems.filter(
-    coin => coin.x > -30 && !coin.collected
-  );
+  coinItems = coinItems.filter(coin => coin.x > -30);
 
   speed = Math.min(9, 4 + score / 500);
 }
 
-// CHECK COLLISIONS
 function checkCollisions() {
   for (const ob of obstacles) {
     if (collision(player, ob)) {
@@ -286,24 +275,22 @@ function checkCollisions() {
   }
 
   coinItems.forEach(coin => {
-    const coinBox = {
+    const box = {
       x: coin.x - 10,
       y: coin.y - 10,
       width: 20,
       height: 20
     };
 
-    if (!coin.collected && collision(player, coinBox)) {
+    if (!coin.collected && collision(player, box)) {
       coin.collected = true;
       coins++;
-
       coinsText.textContent = coins;
       playSound("coin");
     }
   });
 }
 
-// DRAW GAME
 function draw() {
   drawBackground();
   drawCoins();
@@ -311,9 +298,8 @@ function draw() {
   drawPlayer();
 }
 
-// GAME LOOP
 function gameLoop() {
-  if (!running) return;
+  if (!running || paused) return;
 
   updatePlayer();
   updateObjects();
@@ -325,56 +311,86 @@ function gameLoop() {
   scoreText.textContent = score;
 
   draw();
-
   animationId = requestAnimationFrame(gameLoop);
 }
 
-// START GAME
 function startGame() {
   if (running) return;
 
-  if (animationId) {
-    cancelAnimationFrame(animationId);
-  }
+  if (animationId) cancelAnimationFrame(animationId);
 
   resetGame();
+  running = true;
+  paused = false;
 
   startScreen.classList.add("hidden");
   gameOverScreen.classList.add("hidden");
+  pauseScreen.classList.add("hidden");
 
-  running = true;
+  pauseBtn.textContent = "⏸ Pause";
 
+  playSound("jump");
   draw();
   gameLoop();
 }
 
-// GAME OVER
 function endGame() {
   running = false;
+  paused = false;
+
+  if (animationId) cancelAnimationFrame(animationId);
 
   playSound("gameover");
 
-  if (score > highScore) {
-    highScore = score;
-    localStorage.setItem("playverseBest", highScore);
-    highScoreText.textContent = highScore;
+  if (score > best) {
+    best = score;
+    localStorage.setItem("playverseBest", best);
+    highScoreText.textContent = best;
   }
 
   finalScore.textContent = score;
   gameOverScreen.classList.remove("hidden");
+  pauseScreen.classList.add("hidden");
+  pauseBtn.textContent = "⏸ Pause";
 }
 
-// BUTTONS
+function togglePause() {
+  if (!running && !paused) return;
+
+  if (!paused) {
+    paused = true;
+    cancelAnimationFrame(animationId);
+    pauseScreen.classList.remove("hidden");
+    pauseBtn.textContent = "▶ Resume";
+  } else {
+    paused = false;
+    pauseScreen.classList.add("hidden");
+    pauseBtn.textContent = "⏸ Pause";
+    gameLoop();
+  }
+}
+
 startBtn.addEventListener("click", startGame);
 restartBtn.addEventListener("click", startGame);
-
+resumeBtn.addEventListener("click", togglePause);
+pauseBtn.addEventListener("click", togglePause);
+soundBtn.addEventListener("click", toggleSound);
 jumpBtn.addEventListener("pointerdown", event => {
   event.preventDefault();
   jump();
 });
-
 canvas.addEventListener("pointerdown", jump);
 
-// INITIALIZE
+document.addEventListener("keydown", event => {
+  if (event.code === "Space" || event.code === "ArrowUp") {
+    event.preventDefault();
+    jump();
+  }
+
+  if (event.code === "Escape" && running) {
+    togglePause();
+  }
+});
+
 resetGame();
 draw();
