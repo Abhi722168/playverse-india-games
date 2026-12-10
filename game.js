@@ -1,6 +1,56 @@
 
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+
+// PLAYVERSE INDIA SOUND SYSTEM
+
+let audioContext;
+
+function playSound(type) {
+  try {
+    if (!audioContext) {
+      audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    const now = audioContext.currentTime;
+
+    if (type === "jump") {
+      oscillator.frequency.setValueAtTime(400, now);
+      oscillator.frequency.linearRampToValueAtTime(700, now + 0.12);
+    }
+
+    if (type === "coin") {
+      oscillator.frequency.setValueAtTime(700, now);
+      oscillator.frequency.linearRampToValueAtTime(1100, now + 0.12);
+    }
+
+    if (type === "gameover") {
+      oscillator.frequency.setValueAtTime(500, now);
+      oscillator.frequency.linearRampToValueAtTime(120, now + 0.4);
+    }
+
+    oscillator.type = "sine";
+
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.4);
+
+  } catch (error) {
+    console.log("Sound unavailable", error);
+  }
+}
 
 const scoreText = document.getElementById("score");
 const coinsText = document.getElementById("coins");
