@@ -2,57 +2,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101a35">
-  <title>PLAYVERSE INDIA - Endless Runner</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a35">
+<title>PLAYVERSE INDIA - Endless Runner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a35;color:white;font-family:Arial,sans-serif;text-align:center}
+.header{padding:22px 10px;border-bottom:4px solid #08d5f5}
+.header h1{margin:0;color:#08d5f5;font-size:30px}
+.header p{color:#ffe36b;letter-spacing:5px;margin:10px 0 0}
+.game-container{max-width:700px;margin:auto;padding:20px}
+.score-board{display:flex;justify-content:space-around;gap:8px;background:#263b65;padding:18px 8px;border-radius:18px;font-size:19px;margin-bottom:18px}
+.score-board b{color:#ffe34e}
+.game-area{position:relative;border:5px solid #08d5f5;border-radius:24px;overflow:hidden;background:#10283c}
+canvas{display:block;width:100%;height:auto;max-width:100%}
+.overlay{position:absolute;inset:0;background:#081629d9;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px}
+.overlay h2{color:#ffe34e;font-size:30px}
+.hidden{display:none!important}
+button{border:0;border-radius:14px;padding:16px 24px;font-size:18px;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(100deg,#08d5f5,#078cff);color:#07152c}
+.controls{display:flex;gap:10px;margin:15px 0}
+.controls button{flex:1}
+.jump{width:100%;background:linear-gradient(100deg,#ffe34e,#ff9e22);color:#111;font-size:24px}
+.tools{display:flex;gap:10px;margin-bottom:15px}
+.tools button{flex:1;background:#263b65;color:white}
+.instructions{color:#c6d2ed;line-height:1.6}
+footer{padding:25px;color:#9aa9c8}
+</style>
 </head>
 <body>
+<header class="header">
+<h1>PLAYVERSE INDIA</h1>
+<p>ENDLESS RUNNER</p>
+</header>
 
-  <header class="header">
-    <h1>PLAYVERSE INDIA</h1>
-    <p>ENDLESS RUNNER</p>
-  </header>
+<main class="game-container">
+<div class="score-board">
+<span>Score: <b id="score">0</b></span>
+<span>Coins: <b id="coins">0</b></span>
+<span>Best: <b id="highScore">0</b></span>
+</div>
 
-  <main class="game-container">
+<div class="tools">
+<button id="soundBtn">🔊 Sound ON</button>
+<button id="pauseBtn">⏸ Pause</button>
+</div>
 
-    <div class="score-board">
-      <span>Score: <b id="score">0</b></span>
-      <span>Coins: <b id="coins">0</b></span>
-      <span>Best: <b id="highScore">0</b></span>
-    </div>
+<div class="game-area">
+<canvas id="gameCanvas" width="360" height="500"></canvas>
 
-    <div class="game-area">
-      <canvas id="gameCanvas" width="360" height="500"></canvas>
+<div id="startScreen" class="overlay">
+<h2>READY TO PLAY?</h2>
+<p>Run • Jump • Collect Coins</p>
+<button id="startBtn" class="primary">PLAY NOW</button>
+</div>
 
-      <div id="startScreen" class="overlay">
-        <h2>READY TO PLAY?</h2>
-        <p>Run • Jump • Collect Coins</p>
-        <button id="startBtn">PLAY NOW</button>
-      </div>
+<div id="pauseScreen" class="overlay hidden">
+<h2>PAUSED</h2>
+<button id="resumeBtn" class="primary">RESUME</button>
+</div>
 
-      <div id="gameOverScreen" class="overlay hidden">
-        <h2>GAME OVER!</h2>
-        <p>Your Score: <b id="finalScore">0</b></p>
-        <button id="restartBtn">PLAY AGAIN</button>
-      </div>
-    </div>
+<div id="gameOverScreen" class="overlay hidden">
+<h2>GAME OVER!</h2>
+<p>Your Score: <b id="finalScore">0</b></p>
+<button id="restartBtn" class="primary">PLAY AGAIN</button>
+</div>
+</div>
 
-    <div class="controls">
-      <button id="jumpBtn">JUMP ↑</button>
-    </div>
+<div class="controls">
+<button id="jumpBtn" class="jump">JUMP ↑</button>
+</div>
 
-    <p class="instructions">
-      Tap JUMP to avoid obstacles and collect coins!
-    </p>
+<p class="instructions">Tap JUMP to avoid obstacles and collect coins!</p>
+</main>
 
-  </main>
-
-  <footer>
-    <p>© 2026 PLAYVERSE INDIA</p>
-  </footer>
-
-  <script src="game.js"></script>
+<footer>© 2026 PLAYVERSE INDIA</footer>
+<script src="game.js"></script>
 </body>
 </html>
