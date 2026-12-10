@@ -108,7 +108,9 @@ function jump() {
 
   if (!player.jumping) {
     player.velocityY = -13;
-    player.jumping = true;
+player.jumping = true;
+
+playSound("jump");
   }
 }
 
@@ -322,7 +324,7 @@ function checkCollisions() {
 
     if (!coin.collected && collision(player, coinBox)) {
       coin.collected = true;
-      coins++;
+      playSound("coin");
 
       coinsText.textContent = coins;
     }
@@ -372,7 +374,7 @@ function startGame() {
 }
 
 function endGame() {
-  running = false;
+  playSound("gameover");
 
   finalScore.textContent = score;
 
