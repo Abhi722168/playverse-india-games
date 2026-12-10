@@ -20,10 +20,90 @@
 
   <main class="game-container">
 
-    <div class="score-board">
-      <span>Score: <b id="score">0</b></span>
-      <span>Coins: <b id="coins">0</b></span>
-    </div>
+    <
+<div class="score-board">
+  <span>Score: <b id="score">0</b></span>
+  <span>Coins: <b id="coins">0</b></span>
+  <span>Best: <b id="highScore">0</b></span>
+</div>
+```
+
+4. नीचे जाकर **Commit changes** दबाएं।
+
+## Step 7.2 – High Score सेव करने का सिस्टम
+
+अब `game.js` खोलें और सबसे ऊपर इन दो लाइनों के नीचे:
+
+```javascript
+const scoreText = document.getElementById("score");
+const coinsText = document.getElementById("coins");
+```
+
+यह कोड जोड़ें:
+
+```javascript
+const highScoreText = document.getElementById("highScore");
+
+let highScore = Number(localStorage.getItem("playverseBest")) || 0;
+
+highScoreText.textContent = highScore;
+```
+
+अब अपने `endGame()` फंक्शन को खोजें और पूरा फंक्शन इस कोड से बदलें:
+
+```javascript
+function endGame() {
+  running = false;
+
+  if (score > highScore) {
+    highScore = score;
+
+    localStorage.setItem("playverseBest", highScore);
+
+    highScoreText.textContent = highScore;
+  }
+
+  finalScore.textContent = score;
+
+  gameOverScreen.classList.remove("hidden");
+}
+```
+
+5. Commit changes दबाकर सेव करें।
+
+## Step 7.3 – टेस्ट करें
+
+अपनी गेम वेबसाइट खोलें और:
+
+- PLAY NOW दबाएं।
+- गेम खेलकर स्कोर बनाएं।
+- Game Over होने दें।
+- दोबारा गेम शुरू करें।
+- Best Score चेक करें।
+
+<badge color="success">Expected Result</badge>
+
+<box background="#17264a" theme="dark" radius="lg" padding={3} gap={2}>
+  <grid columns={3} gap={2}>
+    <grid-item>
+      <text color="#AFC7E8" size="xs">SCORE</text>
+      <title color="#FFFFFF" size="2xl" tabularNums>417</title>
+    </grid-item>
+    <grid-item>
+      <text color="#AFC7E8" size="xs">COINS</text>
+      <title color="#FFD54F" size="2xl" tabularNums>3</title>
+    </grid-item>
+    <grid-item>
+      <text color="#AFC7E8" size="xs">BEST</text>
+      <title color="#4ADE80" size="2xl" tabularNums>417</title>
+    </grid-item>
+  </grid>
+  <caption color="#AFC7E8">सिर्फ उदाहरण के लिए स्कोर दिखाया गया है।</caption>
+</box>
+
+**अभी इतना ही करें।** जब High Score काम करने लगे तो मुझे `Done` लिखें।
+
+फिर हम Sound Effects और Pause/Resume फीचर जोड़ेंगे। 🎮
 
     <div class="game-area">
       <canvas id="gameCanvas" width="360" height="500"></canvas>
