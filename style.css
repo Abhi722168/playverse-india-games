@@ -1,0 +1,143 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #101a35;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.header {
+  padding: 22px 10px;
+  background: #17264a;
+  border-bottom: 3px solid #00d9ff;
+}
+
+.header h1 {
+  color: #00e5ff;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.header p {
+  margin-top: 6px;
+  color: #ffd54a;
+  letter-spacing: 4px;
+  font-size: 12px;
+}
+
+.game-container {
+  width: 100%;
+  max-width: 420px;
+  margin: 20px auto;
+  padding: 12px;
+}
+
+.score-board {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px;
+  background: #26385f;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+
+.score-board b {
+  color: #ffe34d;
+}
+
+.game-area {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 3px solid #00d9ff;
+  border-radius: 14px;
+  background: #142c49;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 12, 30, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 15px;
+}
+
+.overlay h2 {
+  color: #ffe34d;
+  font-size: 25px;
+}
+
+.overlay p {
+  color: white;
+  font-size: 14px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 15px 28px;
+  background: linear-gradient(135deg, #00d9ff, #008cff);
+  color: #07172c;
+  font-weight: bold;
+  font-size: 17px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.controls {
+  margin-top: 16px;
+}
+
+#jumpBtn {
+  width: 100%;
+  background: linear-gradient(135deg, #ffe34d, #ff9e25);
+}
+
+.instructions {
+  margin-top: 14px;
+  color: #b8c8e8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+footer {
+  padding: 18px;
+  color: #9aacca;
+  font-size: 12px;
+}
+
+@media (max-width: 380px) {
+  .header h1 {
+    font-size: 23px;
+  }
+
+  .game-container {
+    padding: 8px;
+  }
+}
