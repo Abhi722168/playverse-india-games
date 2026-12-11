@@ -19,7 +19,7 @@ const resumeBtn = document.getElementById("resumeBtn");
 const soundBtn = document.getElementById("soundBtn");
 
 let score = 0;
-let coins = 0;
+let coins = Number(localStorage.getItem("playverseCoins")) || 0;
 let best = Number(localStorage.getItem("playverseBest")) || 0;
 
 let running = false;
@@ -43,8 +43,8 @@ let player = {
 
 let obstacles = [];
 let coinItems = [];
-
 highScoreText.textContent = best;
+coinsText.textContent = coins;
 
 function playSound(type) {
   if (!soundOn) return;
@@ -91,6 +91,49 @@ function playSound(type) {
 }
 
 function toggleSound() {
+  
+const dailyRewardBtn = document.getElementById("dailyRewardBtn");
+
+function claimDailyReward() {
+  const lastClaim = Number(localStorage.getItem("lastDailyReward")) || 0;
+  const now = Date.now();
+
+  if (now - lastClaim < 24 * 60 * 60 * 1000) {
+    alert("Daily reward already claimed! Come back after 24 hours.");
+    return;
+  }
+
+  coins += 50;
+
+  localStorage.setItem("playverseCoins", coins);
+  localStorage.setItem("lastDailyReward", now);
+
+  coinsText.textContent = coins;
+
+  alert("Congratulations! You received 50 bonus coins!");
+
+  updateDailyRewardButton();
+}
+
+function updateDailyRewardButton() {
+  if (!dailyRewardBtn) return;
+
+  const lastClaim = Number(localStorage.getItem("lastDailyReward")) || 0;
+  const remaining = 24 * 60 * 60 * 1000 - (Date.now() - lastClaim);
+
+  if (remaining > 0) {
+    dailyRewardBtn.textContent = "🎁 Reward Claimed";
+  } else {
+    dailyRewardBtn.textContent = "🎁 Claim 50 Coins";
+  }
+}
+
+if (dailyRewardBtn) {
+  dailyRewardBtn.addEventListener("click", claimDailyReward);
+}
+
+updateDailyRewardButton();
+  
   soundOn = !soundOn;
   soundBtn.textContent = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF";
   if (soundOn) playSound("coin");
@@ -110,7 +153,7 @@ function resetGame() {
   coinItems = [];
 
   scoreText.textContent = "0";
-  coinsText.textContent = "0";
+  coinsText.textContent = coins;
   highScoreText.textContent = best;
 }
 
@@ -284,9 +327,10 @@ function checkCollisions() {
 
     if (!coin.collected && collision(player, box)) {
       coin.collected = true;
-      coins++;
-      coinsText.textContent = coins;
-      playSound("coin");
+coins++;
+localStorage.setItem("playverseCoins", coins);
+coinsText.textContent = coins;
+playSound("coin");
     }
   });
 }
@@ -319,7 +363,7 @@ function startGame() {
 
   if (animationId) cancelAnimationFrame(animationId);
 
-  resetGame();
+  resetGame();coins = 0;
   running = true;
   paused = false;
 
