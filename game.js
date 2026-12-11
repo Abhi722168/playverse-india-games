@@ -18,6 +18,52 @@ const pauseBtn = document.getElementById("pauseBtn");
 const resumeBtn = document.getElementById("resumeBtn");
 const soundBtn = document.getElementById("soundBtn");
 
+const playerNameText = document.getElementById("playerName");
+const playerIdText = document.getElementById("playerId");
+
+function generatePlayerName() {
+  const names = [
+    "ShadowPlayer",
+    "ProGamer",
+    "ThunderGamer",
+    "FireNinja",
+    "LegendPlayer",
+    "KingGamer",
+    "SpeedMaster",
+    "DragonPlayer"
+  ];
+
+  const randomName = names[Math.floor(Math.random() * names.length)];
+  const randomNumber = Math.floor(100 + Math.random() * 900);
+
+  return randomName + randomNumber;
+}
+
+function setupPlayerProfile() {
+  let savedName = localStorage.getItem("playversePlayerName");
+  let savedId = localStorage.getItem("playversePlayerId");
+
+  if (!savedName) {
+    savedName = generatePlayerName();
+    localStorage.setItem("playversePlayerName", savedName);
+  }
+
+  if (!savedId) {
+    savedId = "PV" + Date.now().toString().slice(-8);
+    localStorage.setItem("playversePlayerId", savedId);
+  }
+
+  if (playerNameText) {
+    playerNameText.textContent = savedName;
+  }
+
+  if (playerIdText) {
+    playerIdText.textContent = "Player ID: " + savedId;
+  }
+}
+
+setupPlayerProfile();
+
 let score = 0;
 let coins = Number(localStorage.getItem("playverseCoins")) || 0;
 let best = Number(localStorage.getItem("playverseBest")) || 0;
